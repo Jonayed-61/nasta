@@ -4,13 +4,27 @@ import { saveHeroImage, saveHeroText, saveHeroProducts, saveOffer, saveHeroItem,
 
 const Status = ({ s }) => s.error ? <p className="error" role="alert">{s.error}</p> : s.ok ? <p className="ok" role="status">{s.ok}</p> : null;
 
-export function FileInput(props) {
+export function FileInput({ maxFiles, ...props }) {
   const check = e => {
-    const f = e.target.files[0];
-    e.target.setCustomValidity(f && f.size > 2_000_000 ? 'Picture must be under 2 MB.' : '');
-    e.target.reportValidity();
+    const inputs = [...e.currentTarget.form.querySelectorAll('input[type="file"]')];
+    const totalSize = inputs.reduce((total, input) =>
+      total + [...input.files].reduce((size, file) => size + file.size, 0), 0);
+    for (const input of inputs) {
+      const files = [...input.files];
+      const fileLimit = Number(input.dataset.maxFiles);
+      const error = files.some(file => file.size >= 2_000_000)
+        ? 'Each picture must be under 2 MB.'
+        : Number.isInteger(fileLimit) && files.length > fileLimit
+          ? `Choose no more than ${fileLimit} pictures.`
+          : totalSize >= 12_000_000
+            ? 'Selected pictures must total less than 12 MB.'
+            : '';
+      input.setCustomValidity(error);
+    }
+    e.currentTarget.reportValidity();
   };
-  return <input type="file" name="image" accept="image/jpeg,image/png,image/webp" onChange={check} {...props} />;
+  return <input type="file" name="image" accept="image/jpeg,image/png,image/webp"
+    data-max-files={maxFiles} onChange={check} {...props} />;
 }
 
 export function ImageSlot({ slot, id, label, src, custom }) {

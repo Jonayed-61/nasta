@@ -28,7 +28,7 @@ export default async function NotificationsPage() {
       {!notifications.length ? <p className="empty">No notifications yet.</p> : (
         <div className="notification-list">
           {notifications.map(notification => (
-            <Link key={notification.id} href={notification.href} className={`notification-item${notification.read_at ? '' : ' unread'}`}>
+            <Link key={notification.id} href={notification.kind === 'order' ? '/my-orders' : notification.href} className={`notification-item${notification.read_at ? '' : ' unread'}`}>
               <div className="row between">
                 <h2>{notification.title}</h2>
                 {!notification.read_at && <span className="tag New">New</span>}

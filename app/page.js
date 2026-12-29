@@ -23,9 +23,9 @@ export default function Home() {
       <section className="how">
         <h2 className="script">From our shelf to your cha</h2>
         <ol>
-          <li><h3>Fill your cart</h3><p>Choose your packets. No account needed.</p></li>
-          <li><h3>Tell us where</h3><p>Give your address and choose how you want to pay.</p></li>
-          <li><h3>Track and enjoy</h3><p>Use your order code to see where your snacks are.</p></li>
+          <li><h3>Fill your cart</h3><p>Choose your packets, then log in or create an account to place your order.</p></li>
+          <li><h3>Tell us where</h3><p>Enter your delivery address. Home and road numbers are optional.</p></li>
+          <li><h3>Follow your order</h3><p>See your order status any time in My orders.</p></li>
         </ol>
       </section>
     </>

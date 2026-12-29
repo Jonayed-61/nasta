@@ -22,6 +22,20 @@ Login kora customer-ra navbar-er Notifications theke nijer order status ebong li
   Vercel/Netlify te ei version chalben na, karon order ar photo `data/` folder e save hoy.
 - `data/` folder er niyomito backup rakhun. Ete customer er phone ar thikana thake.
 
+### Caddy reverse proxy
+App port 3000 firewall diye internet theke directly unreachable rakhun. Caddy-ke public traffic proxy korte din:
+
+```caddy
+yourdomain.com {
+    reverse_proxy localhost:3000 {
+        header_up -X-Real-IP
+        header_up -CF-Connecting-IP
+    }
+}
+```
+
+Cloudflare-er moto CDN Caddy-r shamne rakhle Caddy-te `trusted_proxies` configure korun ebong `lib/actions.js`-er `trackingClientIp()` abar review korun.
+
 ## Payment
 Cash on delivery chalu. bKash/Nagad: customer taka pathiye transaction ID dey, admin nije milie dekhe.
 Automatic payment (SSLCommerz / aamarPay) ekhono jukto kora hoyni, merchant account lagbe.

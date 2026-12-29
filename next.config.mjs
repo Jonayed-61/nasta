@@ -1,2 +1,2 @@
 /** @type {import('next').NextConfig} */
-export default { experimental: { serverActions: { bodySizeLimit: '3mb' } } };
+export default { experimental: { serverActions: { bodySizeLimit: '13mb' } } };

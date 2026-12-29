@@ -15,7 +15,8 @@ export default async function Page({ params }) {
       <div className="panel">
         <p><strong>{o.name}</strong>, {o.phone}</p>
         <p>{o.address} ({o.area === 'dhaka' ? 'inside Dhaka' : 'outside Dhaka'})</p>
-        <p>{o.payment}{o.trx && `, transaction ID ${o.trx}. Check it in your wallet before confirming.`}</p>
+        <p>{o.payment}{o.trx && `, transaction ID ${o.trx}.`}</p>
+        {o.payment !== 'Cash on delivery' && <p className="error"><strong>Payment verification:</strong> Confirm the money reached your wallet and the received amount matches the order total before confirming.</p>}
         {o.note && <p>Note: {o.note}</p>}
         <hr />
         {all('SELECT * FROM order_items WHERE order_id=?', o.id).map((i, n) => <p key={n} className="row between"><span>{i.qty} × {i.name}</span><span>{tk(i.qty * i.price)}</span></p>)}

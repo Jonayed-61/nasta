@@ -14,10 +14,10 @@ export default function OrderConfirmation({ code }) {
   };
   return (
     <>
-      <p>Your order code is <strong className="code">{code}</strong>. Save it to track your delivery.</p>
+      <p>Your order code is <strong className="code">{code}</strong>. View your order status any time in My orders.</p>
       <div className="row">
         <button type="button" className="btn" onClick={copyCode}>Copy order code</button>
-        <Link href={`/track?code=${encodeURIComponent(code)}`} className="btn ghost">Track order</Link>
+        <Link href="/my-orders" className="btn ghost">My orders</Link>
         <Link href="/shop" className="btn ghost">Keep shopping</Link>
       </div>
       {message && <p role="status">{message}</p>}

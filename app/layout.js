@@ -1,10 +1,12 @@
-import '@fontsource/pacifico';
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/anek-bangla';
 import '@fontsource-variable/outfit';
 import '@fontsource/hind-siliguri/400.css';
 import '@fontsource/hind-siliguri/600.css';
 import './globals.css';
 import Link from 'next/link';
-import { CartProvider } from '@/components/Cart';
+import { CartLink, CartProvider } from '@/components/Cart';
+import { packSrc } from '@/components/Pack';
 import SiteNavigation from '@/components/SiteNavigation';
 import { currentCustomer } from '@/lib/customer-auth';
 import { settings, all, one } from '@/lib/db';
@@ -20,7 +22,8 @@ export default async function Layout({ children }) {
   const notificationCount = customer
     ? Number(one('SELECT COUNT(*) AS count FROM customer_notifications WHERE customer_id=? AND read_at IS NULL', customer.id).count)
     : 0;
-  const catalog = withOffers(all('SELECT id,name,price,stock,category,offer FROM products WHERE active=1'), offers).map(({ id, name, price, stock }) => ({ id, name, price, stock }));
+  const catalog = withOffers(all('SELECT id,name,price,stock,category,offer,slug,image FROM products WHERE active=1'), offers)
+    .map(p => ({ id: p.id, name: p.name, price: p.price, stock: p.stock, image: packSrc(p) }));
   const best = Math.max(0, ...all('SELECT offer FROM products WHERE active=1').map(p => p.offer));
   return (
     <html lang="en">
@@ -37,6 +40,7 @@ export default async function Layout({ children }) {
             </header>
           </div>
           <main>{children}</main>
+          <CartLink floating />
           <footer className="foot">
             <div className="foot-inner">
               <div className="foot-main">
@@ -48,7 +52,7 @@ export default async function Layout({ children }) {
                 <nav className="foot-nav" aria-label="Footer navigation">
                   <h2>Explore</h2>
                   <Link href="/shop">Shop all snacks</Link>
-                  <Link href="/track">Track your order</Link>
+                  <Link href="/my-orders">My orders</Link>
                   <Link href="/contact">Contact us</Link>
                   <Link href="/account">{customer ? 'My account' : 'Log in / Sign up'}</Link>
                 </nav>

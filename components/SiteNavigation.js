@@ -6,7 +6,7 @@ import { CartLink } from './Cart';
 
 const links = (customer, notificationCount) => [
   { label: 'Shop', href: '/shop', icon: 'shop' },
-  { label: 'Track order', href: '/track', icon: 'track' },
+  { label: 'My orders', href: '/my-orders', icon: 'track' },
   { label: 'Contact', href: '/contact', icon: 'contact' },
   ...(customer ? [{ label: 'Notifications', href: '/account/notifications', icon: 'notifications', badgeCount: notificationCount }] : []),
   { label: customer ? 'My account' : 'Log in', href: '/account', icon: 'account' },
