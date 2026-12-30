@@ -6,6 +6,7 @@ import '@fontsource/hind-siliguri/600.css';
 import './globals.css';
 import Link from 'next/link';
 import { CartLink, CartProvider } from '@/components/Cart';
+import CartDrawer from '@/components/CartDrawer';
 import { packSrc } from '@/components/Pack';
 import SiteNavigation from '@/components/SiteNavigation';
 import { currentCustomer } from '@/lib/customer-auth';
@@ -41,6 +42,7 @@ export default async function Layout({ children }) {
           </div>
           <main>{children}</main>
           <CartLink floating />
+          <CartDrawer />
           <footer className="foot">
             <div className="foot-inner">
               <div className="foot-main">

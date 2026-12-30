@@ -2,9 +2,11 @@
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useCart } from './Cart';
 import { placeOrder } from '@/lib/actions';
 import { tk } from '@/lib/format';
+import AnimatedPrice from './AnimatedPrice';
 
 const DELIVERY_ESTIMATES = Object.freeze({
   dhaka: '1–2 working days',
@@ -13,78 +15,106 @@ const DELIVERY_ESTIMATES = Object.freeze({
 
 export function CartView({ cfg }) {
   const { items, setQty, subtotal, clear, count, area, setArea, ready } = useCart();
+  const reduceMotion = useReducedMotion();
   if (!ready) return null;
-  if (!items.length) return (
-    <div className="cart-empty panel">
-      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <path d="M8 17h32l-3 24H11L8 17Z" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M17 18v-4a7 7 0 0 1 14 0v4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-      </svg>
-      <p className="cart-kicker">A little room for something delicious</p>
-      <h2>Your cart is empty</h2>
-      <p>Browse the shop and add your favourite snacks to get started.</p>
-      <Link href="/shop" className="btn big">Browse snacks</Link>
-    </div>
-  );
   const delivery = Number(area === 'dhaka' ? cfg.delivery_dhaka : cfg.delivery_outside);
+  const transition = { duration: reduceMotion ? 0 : .25, ease: 'easeInOut' };
   return (
-    <div className="cart-layout">
-      <section className="panel cart-items">
-        <div className="cart-panel-heading">
-          <div>
-            <p className="cart-kicker">Ready for your adda</p>
-            <h2>Your items <span>({count})</span></h2>
-          </div>
-          <button type="button" className="cart-clear" onClick={clear} aria-label="Clear all items from cart">
-            Clear cart
-          </button>
-        </div>
-        <ul className="lines cart-lines">
-          {items.map(i => (
-            <li key={i.id} className="cart-line">
-              <span className="cart-product">
-                <img src={i.image || '/packs/generic.webp'} alt={`${i.name} packet`} width="64" height="72" loading="lazy" />
-                <span><strong>{i.name}</strong><small>{tk(i.price)} each</small></span>
-              </span>
-              <div className="cart-line-controls">
-                <div className="stepper">
-                  <button type="button" aria-label={`Remove one ${i.name}`} onClick={() => setQty(i.id, i.qty - 1)}>−</button>
-                  <span>{i.qty}</span>
-                  <button type="button" aria-label={`Add one ${i.name}`} onClick={() => setQty(i.id, i.qty + 1)} disabled={i.qty >= i.stock}>+</button>
-                </div>
-                <strong className="cart-line-total">{tk(i.price * i.qty)}</strong>
-                <button type="button" className="cart-remove" onClick={() => setQty(i.id, 0)} aria-label={`Remove ${i.name} from cart`}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
-                  </svg>
-                  <span>Remove</span>
-                </button>
+    <AnimatePresence initial={false} mode="wait">
+      {items.length ? (
+        <motion.div
+          key="cart-layout"
+          className="cart-layout"
+          initial={false}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={transition}
+        >
+          <section className="panel cart-items">
+            <div className="cart-panel-heading">
+              <div>
+                <p className="cart-kicker">Ready for your adda</p>
+                <h2>Your items <span>({count})</span></h2>
               </div>
-            </li>
-          ))}
-        </ul>
-        <Link href="/shop" className="cart-continue">← Continue shopping</Link>
-      </section>
-      <aside className="panel cart-summary">
-        <p className="cart-kicker">The details</p>
-        <h2>Order summary</h2>
-        <label className="cart-area">
-          Delivery area
-          <select value={area} onChange={event => setArea(event.target.value)}>
-            <option value="dhaka">Inside Dhaka</option>
-            <option value="outside">Outside Dhaka</option>
-          </select>
-        </label>
-        <div className="cart-summary-lines">
-          <p><span>Subtotal</span><strong>{tk(subtotal)}</strong></p>
-          <p><span>Delivery</span><strong>{tk(delivery)}</strong></p>
-          <p><span>Estimated delivery</span><strong>{DELIVERY_ESTIMATES[area]}</strong></p>
-        </div>
-        <p className="cart-grand-total"><span>Estimated total</span><strong>{tk(subtotal + delivery)}</strong></p>
-        <p className="cart-summary-note">Delivery is calculated for your selected area. You can change it at checkout.</p>
-        <Link href="/checkout" className="btn big">Continue to checkout</Link>
-      </aside>
-    </div>
+              <button type="button" className="cart-clear" onClick={clear} aria-label="Clear all items from cart">
+                Clear cart
+              </button>
+            </div>
+            <ul className="lines cart-lines">
+              <AnimatePresence initial={false} mode="popLayout">
+                {items.map(i => (
+                  <motion.li
+                    key={i.id}
+                    className="cart-line"
+                    layout
+                    initial={false}
+                    exit={{ opacity: 0, x: reduceMotion ? 0 : -36 }}
+                    transition={transition}
+                  >
+                    <span className="cart-product">
+                      <img src={i.image || '/packs/generic.webp'} alt={`${i.name} packet`} width="64" height="72" loading="lazy" />
+                      <span><strong>{i.name}</strong><small>{tk(i.price)} each</small></span>
+                    </span>
+                    <div className="cart-line-controls">
+                      <div className="stepper">
+                        <button type="button" aria-label={`Remove one ${i.name}`} onClick={() => setQty(i.id, i.qty - 1)}>−</button>
+                        <span>{i.qty}</span>
+                        <button type="button" aria-label={`Add one ${i.name}`} onClick={() => setQty(i.id, i.qty + 1)} disabled={i.qty >= i.stock}>+</button>
+                      </div>
+                      <strong className="cart-line-total"><AnimatedPrice value={i.price * i.qty} /></strong>
+                      <button type="button" className="cart-remove" onClick={() => setQty(i.id, 0)} aria-label={`Remove ${i.name} from cart`}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
+                        </svg>
+                        <span>Remove</span>
+                      </button>
+                    </div>
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            </ul>
+            <Link href="/shop" className="cart-continue">← Continue shopping</Link>
+          </section>
+          <aside className="panel cart-summary">
+            <p className="cart-kicker">The details</p>
+            <h2>Order summary</h2>
+            <label className="cart-area">
+              Delivery area
+              <select value={area} onChange={event => setArea(event.target.value)}>
+                <option value="dhaka">Inside Dhaka</option>
+                <option value="outside">Outside Dhaka</option>
+              </select>
+            </label>
+            <div className="cart-summary-lines">
+              <p><span>Subtotal</span><strong><AnimatedPrice value={subtotal} /></strong></p>
+              <p><span>Delivery</span><strong><AnimatedPrice value={delivery} /></strong></p>
+              <p><span>Estimated delivery</span><strong>{DELIVERY_ESTIMATES[area]}</strong></p>
+            </div>
+            <p className="cart-grand-total"><span>Estimated total</span><strong><AnimatedPrice value={subtotal + delivery} /></strong></p>
+            <p className="cart-summary-note">Delivery is calculated for your selected area. You can change it at checkout.</p>
+            <Link href="/checkout" className="btn big">Continue to checkout</Link>
+          </aside>
+        </motion.div>
+      ) : (
+        <motion.div
+          key="empty-cart"
+          className="cart-empty panel"
+          initial={false}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={transition}
+        >
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M8 17h32l-3 24H11L8 17Z" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
+            <path d="M17 18v-4a7 7 0 0 1 14 0v4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+          </svg>
+          <p className="cart-kicker">A little room for something delicious</p>
+          <h2>Your cart is empty</h2>
+          <p>Browse the shop and add your favourite snacks to get started.</p>
+          <Link href="/shop" className="btn big">Browse snacks</Link>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 

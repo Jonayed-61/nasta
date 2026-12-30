@@ -3,8 +3,23 @@ import { notFound, redirect } from 'next/navigation';
 import { cancelCustomerOrder } from '@/lib/actions';
 import { currentCustomer } from '@/lib/customer-auth';
 import { all, one } from '@/lib/db';
-import { tk } from '@/lib/format';
+import { STATUSES, tk } from '@/lib/format';
 import OrderItems from '@/components/OrderItems';
+
+const ORDER_STEPS = STATUSES.filter(status => status !== 'Cancelled');
+const DHAKA_TIME_FORMATTER = new Intl.DateTimeFormat('en-BD', {
+  timeZone: 'Asia/Dhaka',
+  dateStyle: 'medium',
+  timeStyle: 'short'
+});
+
+function formatStatusTime(value) {
+  const normalized = value.includes('T') ? value : value.replace(' ', 'T');
+  const timestamp = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalized) ? normalized : `${normalized}Z`;
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return null;
+  return { dateTime: date.toISOString(), label: DHAKA_TIME_FORMATTER.format(date) };
+}
 
 export default async function MyOrderDetailsPage({ params, searchParams }) {
   const customer = await currentCustomer();
@@ -18,6 +33,9 @@ export default async function MyOrderDetailsPage({ params, searchParams }) {
   const items = all(`SELECT oi.product_id,oi.name,oi.price,oi.qty,p.slug,p.image
     FROM order_items oi LEFT JOIN products p ON p.id=oi.product_id
     WHERE oi.order_id=? ORDER BY oi.rowid`, order.id);
+  const statusLog = all('SELECT status,changed_at FROM order_status_log WHERE order_id=? ORDER BY id', order.id);
+  const statusTimes = new Map(statusLog.map(({ status, changed_at }) => [status, formatStatusTime(changed_at)]));
+  const currentStep = ORDER_STEPS.indexOf(order.status);
   const { cancelled, error } = await searchParams;
 
   return (
@@ -31,6 +49,33 @@ export default async function MyOrderDetailsPage({ params, searchParams }) {
           <span className={`tag ${order.status}`}>{order.status}</span>
           <small>{order.created}</small>
         </div>
+        {order.status === 'Cancelled' ? (
+          cancelled !== '1' && <p className="error" role="status">This order was cancelled.</p>
+        ) : (
+          <ol className="order-progress" aria-label="Order progress">
+            {ORDER_STEPS.map((status, index) => {
+              const time = statusTimes.get(status);
+              const isCurrent = index === currentStep;
+              const isComplete = index < currentStep;
+              return (
+                <li
+                  key={status}
+                  className={`order-progress-step${isComplete ? ' is-complete' : ''}${isCurrent ? ' is-current' : ''}`}
+                  style={{ '--step-delay': `${index * 220}ms` }}
+                  aria-current={isCurrent ? 'step' : undefined}
+                >
+                  <span className="order-progress-marker" aria-hidden="true" />
+                  <span className="order-progress-copy">
+                    <span className="order-progress-label">{status}</span>
+                    {statusTimes.has(status) && (time
+                      ? <time className="order-progress-time" dateTime={time.dateTime}>{time.label}</time>
+                      : <span className="order-progress-time">Time unavailable</span>)}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
         <h2>Order details</h2>
         <OrderItems items={items} />
         <hr />
@@ -47,7 +92,6 @@ export default async function MyOrderDetailsPage({ params, searchParams }) {
             <button className="btn ghost" type="submit">Cancel this order</button>
           </form>
         )}
-        {order.status === 'Cancelled' && cancelled !== '1' && <p className="error" role="status">This order was cancelled.</p>}
         {order.status !== 'New' && order.status !== 'Cancelled' && <p>Confirmed orders can no longer be cancelled.</p>}
       </div>
     </section>
